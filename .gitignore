@@ -3,6 +3,9 @@
 # Geheimes und Persönliches (enthält z.B. die geheime Kalender-Adresse und Passwörter)
 config.py
 
+# Eigenes Arbeitstagebuch - bleibt nur lokal
+Tagebuch.md
+
 # Müllabfuhr-Dateien und Zwischenspeicher, die Jarvis selbst erzeugt
 muell/
 *.ics
