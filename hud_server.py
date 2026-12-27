@@ -361,7 +361,23 @@ class JARVISHUDRequestHandler(BaseHTTPRequestHandler):
         else:
             self.send_error(404)
 
+    def _fremde_seite(self):
+        """Kommt der Befehl von einer fremden Internetseite im Browser? Der Browser schickt bei Befehlen
+        die Herkunft mit ("Origin"). Erlaubt ist nur das eigene HUD auf diesem PC."""
+        port = self.server.server_address[1]
+        eigene = (f"127.0.0.1:{port}", f"localhost:{port}")
+        host = (self.headers.get("Host") or "").strip().lower()
+        herkunft = (self.headers.get("Origin") or "").strip().lower()
+        if host and host not in eigene:
+            return True
+        return bool(herkunft) and herkunft not in tuple("http://" + e for e in eigene)
+
     def do_POST(self):
+        if self._fremde_seite():
+            add_matrix_log(f"[HUD]: Befehl von einer fremden Seite abgelehnt ({(self.headers.get('Origin') or '?')[:80]}). "
+                           "Nicht schlimm, es ist nichts passiert. Schließ diese Seite im Browser.")
+            self._send_json({"status": "abgelehnt"}, 403)
+            return
         if self.path == "/api/shutdown":
             self._send_json({"status": "shutting_down"})
             shutdown_jetzt()
